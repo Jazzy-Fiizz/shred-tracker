@@ -157,7 +157,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
     <div class="ex-note" style="margin-top:9px">Add incline before speed. Don't hold the handrails — it cuts the work by about 20%.</div>
     <button class="btn sm" onclick="logCardio()">Done — log it</button>
     <div class="dots" id="cdots"></div>
-    <div class="ex-note" style="margin-top:6px"><span id="cweek">0</span> of 6 this week</div>
+    <div class="ex-note" style="margin-top:6px"><span id="cweek">0</span> of <span id="ctgt">6</span> this week</div>
   </div>
   <div class="card"><h3>12-week progression</h3>
     <table>
@@ -449,8 +449,10 @@ const PACE_T=new Date(PACE_D).getTime();
 function gymTarget(){return S.sessions<16?4:S.sessions<36?5:6;}
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();}
 function thisWeek(){const ws=weekStart();
- return{g:S.log.filter(e=>new Date(e.d).getTime()>=ws).length,
-        w:[...new Set(S.cardio)].filter(d=>new Date(d).getTime()>=ws).length,
+ const sess=S.log.filter(e=>new Date(e.d).getTime()>=ws);
+ const gymDays=new Set(sess.map(e=>e.d));
+ return{g:sess.length,
+        w:[...new Set(S.cardio)].filter(d=>new Date(d).getTime()>=ws&&!gymDays.has(d)).length,
         left:7-((new Date().getDay()+6)%7),target:gymTarget()};}
 function paceAt(t){return Math.max(GOAL,PACE_W-RATE*((t-PACE_T)/6048e5));}
 function paceDate(){return new Date(PACE_T+(PACE_W-GOAL)/RATE*6048e5);}
@@ -493,7 +495,7 @@ function rTrain(){
   <div class="kv"><span>Gym sessions</span><b style="color:${gOK?'var(--done)':'var(--ink)'}">${tw.g} / ${tw.target}</b></div>
   <div class="kv"><span>Walk days</span><b style="color:${wOK?'var(--done)':'var(--ink)'}">${tw.w} / 2</b></div>
   <div class="kv" style="border:0"><span>Full rest</span><b>1</b></div>
-  <div class="ex-note" style="margin-top:8px">${tw.target} gym days, 2 walk days, 1 full rest &mdash; in any order that fits your week. The daily ten minutes and 8,000 steps happen every day, rest day included.${S.sessions<16?' Four to start: you build the habit before you build the volume.':''}</div>`;
+  <div class="ex-note" style="margin-top:8px">${tw.target} gym days, 2 walk days, 1 full rest &mdash; in any order that fits your week. A walk day is 40&ndash;45 min outdoors with no gym &mdash; log it on the Cardio tab, same button. The incline walk after a gym session is not one. The daily ten minutes and 12,000 steps happen every day, rest day included.${S.sessions<16?' Four to start: you build the habit before you build the volume.':''}</div>`;
  const f=document.getElementById('prog');f.style.width=(tot?dn/tot*100:0)+'%';f.className='fill'+(dn===tot?' full':'');
 }
 const esc=s=>s.replace(/'/g,"\\'");
@@ -551,7 +553,8 @@ function addTime(n){tLeft+=n;}
 function stopT(){clearInterval(tInt);document.getElementById('tm').classList.remove('on');}
 
 function logCardio(){S.cardio.push(dkey());sv();rCardio();toast('Cardio logged');}
-function rCardio(){const t=tm();
+function rCardio(){
+ document.getElementById('ctgt').textContent=gymTarget()+2;const t=tm();
  document.getElementById('ts').textContent=t.s;document.getElementById('ti').textContent=t.i;
  document.getElementById('td').textContent=t.d;document.getElementById('tw').textContent='Week '+wk();
  const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
