@@ -189,26 +189,27 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
       <button id="m-s" onclick="setMode('steady')">Steady<br>2,100</button>
       <button id="m-f" onclick="setMode('fast')">Fast<br>1,900</button>
     </div>
-    <div class="kv"><span>Protein</span><b id="fp">190g</b></div>
+    <div class="kv"><span>Protein</span><b id="fp">175g</b></div>
     <div class="kv"><span>Carbs</span><b id="fc">175g</b></div>
     <div class="kv"><span>Fat</span><b id="ff">70g</b></div>
     <div class="kv"><span>Loss / week</span><b id="fr">0.8kg</b></div>
     <div class="kv"><span>85kg by</span><b id="fd">Aug 2027</b></div>
   </div>
   <div class="card">
-    <h3>Protein today <em id="ptot">0 / 190g</em></h3>
+    <h3>Protein today <em id="ptot">0 / 175g</em></h3>
     <div class="pcount" id="pcount"></div>
-    <div class="ex-note" style="margin-top:9px">Tap each hit as you eat it. Five blocks of roughly 40g.</div>
+    <div class="ex-note" style="margin-top:9px">Tap each hit as you eat it. 175g is 2.4g per kg of lean mass &mdash; plenty to hold your muscle in a deficit, without pushing protein higher than your kidney numbers warrant.</div>
   </div>
   <div class="card"><h3>What the blocks look like</h3>
     <table>
       <tr><th>Meal</th><th>Example</th><th>P</th></tr>
       <tr><td>Breakfast</td><td>3 eggs + 200g Greek yoghurt</td><td><b>40g</b></td></tr>
-      <tr><td>Lunch</td><td>180g chicken + rice + veg</td><td><b>55g</b></td></tr>
-      <tr><td>Snack</td><td>Whey shake + almonds</td><td><b>30g</b></td></tr>
-      <tr><td>Dinner</td><td>200g salmon or lean mince + potato</td><td><b>50g</b></td></tr>
-      <tr><td>Evening</td><td>150g cottage cheese or skyr</td><td><b>20g</b></td></tr>
+      <tr><td>Lunch</td><td>180g chicken + potato or quinoa + veg</td><td><b>50g</b></td></tr>
+      <tr><td>Snack</td><td>Whey shake + almonds</td><td><b>25g</b></td></tr>
+      <tr><td>Dinner</td><td>200g salmon or lean mince + potato</td><td><b>45g</b></td></tr>
+      <tr><td>Evening</td><td>150g cottage cheese or skyr</td><td><b>15g</b></td></tr>
     </table>
+    <div class="ex-note" style="margin-top:9px">Four of those five blocks are dairy or egg &mdash; the two commonest EoE triggers. Don't drop them on a hunch, but if the dietician confirms one: beef, chicken, turkey, salmon, prawns, pea or beef protein isolate. Rice is on your own dysphagia list, so potato and quinoa are swapped in above.</div>
   </div>
   <div class="card"><h3>For the liver</h3>
     <ul class="t">
@@ -224,6 +225,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
       <li>Eat slowly, chew properly, smaller meals.</li>
       <li>Nothing within 3 hours of bed.</li>
       <li>No NSAIDs — ibuprofen, naproxen.</li>
+      <li><b>Drop the pre-workout.</b> It is mostly caffeine, your blood pressure is not yet controlled on ramipril, and you are fighting for sleep. Nothing it gives you is worth those three.</li>
       <li><b>Don't self-eliminate foods.</b> EoE triggers are usually dairy, wheat, egg, soy, nuts or seafood — but guessing wrecks your protein target for no confirmed benefit. That's the dietician's job. Chase the referral.</li>
     </ul>
   </div>
@@ -250,6 +252,16 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
     <div class="kv"><span>BMR</span><b>1,950 kcal</b></div>
     <div class="kv"><span>Metabolic age</span><b>37</b></div>
     <div class="ex-note" style="margin-top:9px">Keep all 72.4kg of lean mass and lose fat only: 90kg is 20% body fat, 85kg is 15%. That is what the goal is built on &mdash; and why protein and lifting matter more than the treadmill.</div>
+  </div>
+  <div class="card"><h3>Bloods to chase <em>Jun&ndash;Jul 2026</em></h3>
+    <div class="kv"><span>Triglycerides</span><b style="color:var(--red)">8.9 &middot; range 0&ndash;1.7</b></div>
+    <div class="kv"><span>Cholesterol / HDL</span><b style="color:var(--red)">9.1</b></div>
+    <div class="kv"><span>Creatinine</span><b style="color:var(--amber)">118 &middot; range 64&ndash;104</b></div>
+    <div class="kv"><span>eGFR</span><b style="color:var(--amber)">71 &middot; range 90&ndash;120</b></div>
+    <div class="kv"><span>Eosinophils</span><b style="color:var(--amber)">0.7 &middot; range 0&ndash;0.4</b></div>
+    <div class="kv" style="border:0"><span>BP, 12 Nov, on ramipril</span><b style="color:var(--amber)">149/89</b></div>
+    <div class="warn" style="margin-top:10px"><b>Triglycerides at 8.9 are five times the top of the range.</b> Your GP noted a plan to discuss a statin in July and nothing in your records confirms it happened. Chase it, and ask for <b>HbA1c, thyroid and liver enzymes</b> &mdash; none were found in your file, and a number this high usually prompts checking for a cause.</div>
+    <div class="ex-note" style="margin-top:9px">Creatine raises creatinine, and you carry a lot of muscle &mdash; both inflate it without kidney disease, and your urine ACR was normal at 0.5. Worth confirming rather than assuming. Everything in this plan &mdash; the weight loss, no alcohol, no added sugar, oily fish &mdash; happens to be what drives triglycerides down fastest.</div>
   </div>
   <div class="card"><h3>Session log <em id="slogn"></em></h3>
     <div id="slog"></div>
@@ -566,13 +578,13 @@ function setMode(m){S.mode=m;sv();const f=m==='fast';
  document.getElementById('m-f').className=f?'on':'';document.getElementById('m-s').className=f?'':'on';
  document.getElementById('fc').textContent=f?'140g':'175g';document.getElementById('ff').textContent=f?'65g':'70g';
  document.getElementById('fr').textContent=f?'1.0kg':'0.8kg';document.getElementById('fd').textContent=f?'Jun 2027':'Aug 2027';}
-function rProt(){const k=dkey(),v=S.prot[k]||[0,0,0,0,0],lab=['B','L','Sn','D','Ev'],g=[40,55,30,50,20];
+function rProt(){const k=dkey(),v=S.prot[k]||[0,0,0,0,0],lab=['B','L','Sn','D','Ev'],g=[40,50,25,45,15];
  document.getElementById('pcount').innerHTML=lab.map((l,i)=>`<button class="${v[i]?'on':''}" onclick="tapP(${i})"><b>${g[i]}</b>${l}</button>`).join('');
- document.getElementById('ptot').textContent=v.reduce((a,x,i)=>a+(x?g[i]:0),0)+' / 190g';}
+ document.getElementById('ptot').textContent=v.reduce((a,x,i)=>a+(x?g[i]:0),0)+' / 175g';}
 function tapP(i){const k=dkey();S.prot[k]=S.prot[k]||[0,0,0,0,0];S.prot[k][i]=S.prot[k][i]?0:1;sv();rProt();}
 function rDaily(){const k=dkey(),v=S.daily[k]||[];
  document.getElementById('daily').innerHTML=DAILY.map((d,i)=>`<div class="chk ${v[i]?'on':''}" onclick="tapD(${i})"><div class="b"></div><span>${d}</span></div>`).join('');
- document.getElementById('dtot').textContent=(v.filter(Boolean).length||0)+'/6';}
+ document.getElementById('dtot').textContent=(v.filter(Boolean).length||0)+'/'+DAILY.length;}
 function tapD(i){const k=dkey();S.daily[k]=S.daily[k]||[];S.daily[k][i]=S.daily[k][i]?0:1;sv();rDaily();}
 
 function chart(){const w=S.weights.slice(-40),el=document.getElementById('chart');
