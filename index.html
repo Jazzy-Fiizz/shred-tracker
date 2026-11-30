@@ -255,6 +255,10 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
     <div class="kv"><span>Metabolic age</span><b>37</b></div>
     <div class="ex-note" style="margin-top:9px">Keep all 72.4kg of lean mass and lose fat only: 90kg is 20% body fat, 85kg is 15%. That is what the goal is built on &mdash; and why protein and lifting matter more than the treadmill.</div>
   </div>
+  <div class="card"><h3>Right vs left <em id="rln"></em></h3>
+    <div id="rlist"></div>
+    <div class="ex-note" style="margin-top:9px">Best set each side, heaviest logged. The right pec lost size through disuse, not denervation &mdash; your nerve study showed it conducting. It comes back, slower than the left, over months not weeks. Always press the right first and let the left match it.</div>
+  </div>
   <div class="card"><h3>Bloods to chase <em>Jun&ndash;Jul 2026</em></h3>
     <div class="kv"><span>Triglycerides</span><b style="color:var(--red)">8.9 &middot; range 0&ndash;1.7</b></div>
     <div class="kv"><span>Cholesterol / HDL</span><b style="color:var(--red)">9.1</b></div>
@@ -337,6 +341,10 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
 <div class="ov" id="ov" onclick="if(event.target===this)closeLog()"><div class="sheet">
   <h2 id="lt">Exercise</h2>
   <div class="sub" id="ls"></div>
+  <div class="mode" id="lside" style="display:none">
+    <button id="sd-R" onclick="setSide('R')">Right</button>
+    <button id="sd-L" onclick="setSide('L')">Left</button>
+  </div>
   <div id="lp" class="warn good"></div>
   <div class="row2">
     <input class="in" id="ik" type="number" step="0.5" inputmode="decimal" placeholder="kg">
@@ -375,8 +383,9 @@ const PLAN=[
  {tag:'Arms',items:[
   {n:'Landmine press, half-kneeling',s:'2 × 10 /side',note:'Only safe pressing angle. Chin level.',log:1},
   {n:'Triceps pushdown',s:'2 × 12–15',log:1}]},
- {tag:'Right side',items:[
-  {n:'Single-arm DB press — right',s:'1 × 12 light',note:'Extra set for the weaker side. Stop if symptoms travel.',log:1},
+ {tag:'Right pec',items:[
+  {n:'Single-arm chest press machine',s:'3 × 10–12',note:'RIGHT FIRST. Whatever the right manages, the left matches — no more. That is how the gap closes instead of widening.',log:1,uni:1},
+  {n:'Single-arm cable fly, mid height',s:'2 × 12–15',note:'Slow through the stretch. Right first again.',log:1,uni:1},
   {n:'Serratus wall slide',s:'2 × 10'}]},
  {tag:'Finish',items:[{n:'Incline walk — see Cardio',s:'20 min'}]}]},
 {short:'Pull A',sub:'Back · Biceps',title:'Pull A',groups:[
@@ -410,7 +419,9 @@ const PLAN=[
  {tag:'Arms',items:[
   {n:'Landmine press, half-kneeling',s:'2 × 10 /side',log:1},
   {n:'DB skull crusher',s:'2 × 12',note:'Lying, head supported on the bench.',log:1}]},
- {tag:'Right side',items:[{n:'Single-arm DB press — right',s:'1 × 12 light',log:1}]},
+ {tag:'Right pec',items:[
+  {n:'Single-arm DB press',s:'3 × 10–12',note:'RIGHT FIRST, left matches. Head supported. Stop if anything travels down the arm.',log:1,uni:1},
+  {n:'Single-arm low cable fly',s:'2 × 12–15',log:1,uni:1}]},
  {tag:'Finish',items:[{n:'Incline walk — see Cardio',s:'20 min'}]}]},
 {short:'Pull B',sub:'Back · Hinge',title:'Pull B',groups:[
  {tag:'Warm-up',items:[{n:'Bike',s:'5 min'},{n:'Band pull-apart',s:'2 × 15'}]},
@@ -492,7 +503,7 @@ function rTrain(){
  let h='',tot=0,dn=0;
  p.groups.forEach((g,gi)=>{h+=`<div class="tag">${g.tag}</div>`;
   g.items.forEach((x,xi)=>{const id=eid(day,gi,xi),d=!!S.done[id];tot++;if(d)dn++;
-   const k=p.short+'|'+x.n,all=S.sets[k]||[],tod=all.filter(e=>e.d===dkey());
+   const k=p.short+'|'+x.n,all=x.uni?[...(S.sets[k+'|R']||[]),...(S.sets[k+'|L']||[])]:(S.sets[k]||[]),tod=all.filter(e=>e.d===dkey());
    const best=all.length?Math.max(...all.map(e=>e.kg)):0;
    const isPR=tod.length&&Math.max(...tod.map(e=>e.kg))>=best&&best>0&&all.length>tod.length;
    const pv=all.filter(e=>e.d!==dkey()),lt=pv.length?pv[pv.length-1]:null;
@@ -500,8 +511,8 @@ function rTrain(){
     <div class="tick"></div><div class="ex-b">
     <div class="ex-n">${x.n}${isPR?'<span class="pr">PR</span>':''}</div>
     <div class="ex-s">${x.s}</div>${lt?`<div class="last">Last time: ${lt.kg}kg × ${lt.reps}</div>`:''}${x.note?`<div class="ex-note">${x.note}</div>`:''}</div></div>`;
-   if(x.log){h+=`<div class="sets">`+tod.map(e=>`<span class="set"><b>${e.kg}</b>kg × <b>${e.reps}</b></span>`).join('')
-    +`<button class="addset" onclick="openLog(${day},'${esc(x.n)}','${x.s}')">+ set</button></div>`;}
+   if(x.log){h+=`<div class="sets">`+tod.map(e=>`<span class="set">${e.s?e.s+' ':''}<b>${e.kg}</b>kg × <b>${e.reps}</b></span>`).join('')
+    +`<button class="addset" onclick="openLog(${day},'${esc(x.n)}','${x.s}',${x.uni?1:0})">+ set</button></div>`;}
    h+='</div>';});});
  document.getElementById('list').innerHTML=h;
  const tw=thisWeek(),gOK=tw.g>=tw.target,wOK=tw.w>=2;
@@ -536,13 +547,31 @@ function sxBySession(){
   const sess=[...new Set([...(byDay[d]||[]),...(byDay[dayBefore(d)]||[])])];
   sess.forEach(sh=>{const a=agg[sh]=agg[sh]||{n:0,sum:0};a.n++;a.sum+=v;});});
  return Object.entries(agg).map(([sh,a])=>({sh,n:a.n,avg:a.sum/a.n})).sort((x,y)=>y.avg-x.avg);}
+function renderRL(){
+ const uni=[];PLAN.forEach(pl=>pl.groups.forEach(g=>g.items.forEach(x=>{if(x.uni)uni.push(pl.short+'|'+x.n);})));
+ const rows=uni.map(b=>{
+  const best=sd=>{const a=S.sets[b+'|'+sd]||[];return a.length?Math.max(...a.map(e=>e.kg)):0;};
+  return{n:b.split('|')[1],r:best('R'),l:best('L')};}).filter(x=>x.r||x.l);
+ document.getElementById('rln').textContent=rows.length?'':'nothing logged';
+ document.getElementById('rlist').innerHTML=rows.length?rows.map(x=>{
+  const gap=x.l?Math.round((x.r-x.l)/x.l*100):0;
+  const c=!x.r||!x.l?'var(--dim)':gap>=-2?'var(--done)':gap>=-12?'var(--amber)':'var(--red)';
+  return `<div class="hrow"><span>${x.n}</span><b>${x.r||'—'} / ${x.l||'—'}kg <span style="color:${c}">${x.r&&x.l?(gap>0?'+':'')+gap+'%':''}</span></b></div>`;}).join('')
+  :'<div class="ex-note">Log a unilateral lift on both sides to see the gap.</div>';}
 function setFs(v){S.fs=v;sv();document.documentElement.style.setProperty('--fs',v);rStats();}
 function resetDay(){PLAN[day].groups.forEach((g,gi)=>g.items.forEach((_,xi)=>delete S.done[eid(day,gi,xi)]));sv();rTrain();toast('Day reset');}
 
-function openLog(d,name,sch){
- cur={k:PLAN[d].short+'|'+name,sch};
+function openLog(d,name,sch,uni){
+ cur={d,name,sch,uni:!!uni,side:'R'};renderLog();}
+function setSide(x){cur.side=x;renderLog();}
+function renderLog(){
+ const {d,name,sch}=cur;
+ cur.k=PLAN[d].short+'|'+name+(cur.uni?'|'+cur.side:'');
+ document.getElementById('lside').style.display=cur.uni?'flex':'none';
+ if(cur.uni){document.getElementById('sd-R').className=cur.side==='R'?'on':'';
+  document.getElementById('sd-L').className=cur.side==='L'?'on':'';}
  const all=S.sets[cur.k]||[],prev=all.filter(e=>e.d!==dkey()),last=prev[prev.length-1];
- document.getElementById('lt').textContent=name;
+ document.getElementById('lt').textContent=name+(cur.uni?' — '+(cur.side==='R'?'right':'left'):'');
  document.getElementById('ls').textContent=sch;
  const t=topReps(sch),p=document.getElementById('lp');
  p.textContent=last?(last.reps>=t?`Hit ${t} reps last time at ${last.kg}kg — add 2.5kg today.`:`Last time ${last.kg}kg × ${last.reps}. Stay there until you hit ${t} reps.`):`First time: pick a weight you could do 2–3 more reps with.`;
@@ -556,7 +585,7 @@ function closeLog(){document.getElementById('ov').classList.remove('open');}
 function saveSet(){
  const kg=parseFloat(document.getElementById('ik').value),r=parseInt(document.getElementById('ir').value);
  if(isNaN(kg)||isNaN(r))return toast('Weight and reps');
- (S.sets[cur.k]=S.sets[cur.k]||[]).push({kg,reps:r,d:dkey(),f:fmt()});sv();closeLog();rTrain();startT();
+ (S.sets[cur.k]=S.sets[cur.k]||[]).push({kg,reps:r,d:dkey(),f:fmt(),s:cur.uni?cur.side:''});sv();closeLog();rTrain();startT();
 }
 function startT(){tLeft=REST;document.getElementById('tm').classList.add('on');clearInterval(tInt);
  tInt=setInterval(()=>{tLeft--;const m=Math.floor(tLeft/60),s=tLeft%60;
@@ -610,6 +639,7 @@ function rStats(){
  document.getElementById('sxlist').innerHTML=days<10
   ?`<div class="ex-note">Needs about two weeks of daily scores before this says anything. ${days}/14 so far.</div>`
   :rows.map(r=>`<div class="hrow"><span>${r.sh} <em style="font-style:normal;opacity:.6">(${r.n})</em></span><b style="color:${r.avg>=2?'var(--red)':r.avg>=1?'var(--amber)':'var(--done)'}">${r.avg.toFixed(1)}</b></div>`).join('');
+ renderRL();
  document.getElementById('slogn').textContent=S.sessions+' done';
  document.getElementById('slog').innerHTML=S.log.length?S.log.slice(0,20).map(e=>`<div class="hrow"><span>${new Date(e.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} &middot; ${e.s}</span><b>${e.n}/${e.t}</b></div>`).join(''):'<div class="ex-note">No sessions yet. Tick your exercises, then press Finish session.</div>';const l=lw(),lost=BASE-l;
  document.getElementById('sw').innerHTML=l+'<s> kg</s>';
