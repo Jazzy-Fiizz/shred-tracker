@@ -136,6 +136,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
 <div id="v-train">
   <div class="days" id="days"></div>
   <div class="wrap">
+    <div class="card" id="wkcard" style="margin-top:10px"></div>
     <div class="bar" style="margin-bottom:4px"><div class="fill" id="prog"></div></div>
     <div id="list"></div>
     <button class="btn" onclick="finishSession()">Finish session &rarr;</button>
@@ -236,6 +237,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
     <svg class="chart" id="chart" viewBox="0 0 300 120" preserveAspectRatio="none"></svg>
     <div class="bar"><div class="fill" id="swb"></div></div>
     <div class="sub" style="margin-top:6px">Next: <b id="snx"></b></div>
+    <div class="sub" id="pace" style="margin-top:4px"></div>
     <div class="row2"><input class="in" id="iw" type="number" step="0.1" inputmode="decimal" placeholder="Weight (kg)">
     <button class="btn" style="flex:0 0 90px;margin-top:8px" onclick="logW()">Log</button></div>
   </div>
@@ -346,6 +348,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
 
 <script>
 const START='2026-10-27',GOAL=85,BASE=110.7,REST=90,LEAN=72.4,FATKG=38.3;
+const PACE_D='2026-11-11',PACE_W=110.7,RATE=0.68;
 const DAILY=['Chin tuck 10 × 5s','Deep neck flexor hold 3 × 15s','Thoracic extension over towel 60s','Doorway pec stretch 2 × 30s','Scapular squeeze × 15','Levator stretch LEFT 2 × 20s','Wall angel × 10','Median nerve slider R 2 × 8'];
 const PLAN=[
 {short:'Push A',sub:'Chest · Delts',title:'Push A',groups:[
@@ -442,6 +445,22 @@ function todayIdx(){const d=new Date().getDay();return d===0?-1:d-1;}
 function wk(){return Math.max(1,Math.min(12,Math.floor(S.sessions/6)+1));}
 function tm(){const w=wk();return w<=4?{s:'5.0 km/h',i:'6%',d:'20 min'}:w<=8?{s:'5.5 km/h',i:'8%',d:'25 min'}:{s:'5.5 km/h',i:'10%',d:'30 min'};}
 function eid(d,g,i){return d+'-'+g+'-'+i;}
+const PACE_T=new Date(PACE_D).getTime();
+function gymTarget(){return S.sessions<16?4:S.sessions<36?5:6;}
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();}
+function thisWeek(){const ws=weekStart();
+ return{g:S.log.filter(e=>new Date(e.d).getTime()>=ws).length,
+        w:[...new Set(S.cardio)].filter(d=>new Date(d).getTime()>=ws).length,
+        left:7-((new Date().getDay()+6)%7),target:gymTarget()};}
+function paceAt(t){return Math.max(GOAL,PACE_W-RATE*((t-PACE_T)/6048e5));}
+function paceDate(){return new Date(PACE_T+(PACE_W-GOAL)/RATE*6048e5);}
+function trend(){
+ const w=S.weights;if(w.length<2)return null;
+ const a=w[0],b=w[w.length-1],dw=(new Date(b.d)-new Date(a.d))/864e5;
+ if(dw<10)return null;
+ const slope=(b.v-a.v)/(dw/7);
+ return{slope,eta:slope<-0.05?new Date(Date.now()+(b.v-GOAL)/(-slope)*6048e5):null};}
+const dstr=d=>d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});
 function lw(){return S.weights.length?S.weights[S.weights.length-1].v:BASE;}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700);}
 function topReps(s){return parseInt((s.match(/–(\d+)/)||s.match(/× ?(\d+)/)||[])[1]||12);}
@@ -469,6 +488,12 @@ function rTrain(){
     +`<button class="addset" onclick="openLog(${day},'${esc(x.n)}','${x.s}')">+ set</button></div>`;}
    h+='</div>';});});
  document.getElementById('list').innerHTML=h;
+ const tw=thisWeek(),gOK=tw.g>=tw.target,wOK=tw.w>=2;
+ document.getElementById('wkcard').innerHTML=`<h3>This week <em>${tw.left} day${tw.left===1?'':'s'} left</em></h3>
+  <div class="kv"><span>Gym sessions</span><b style="color:${gOK?'var(--done)':'var(--ink)'}">${tw.g} / ${tw.target}</b></div>
+  <div class="kv"><span>Walk days</span><b style="color:${wOK?'var(--done)':'var(--ink)'}">${tw.w} / 2</b></div>
+  <div class="kv" style="border:0"><span>Full rest</span><b>1</b></div>
+  <div class="ex-note" style="margin-top:8px">${tw.target} gym days, 2 walk days, 1 full rest &mdash; in any order that fits your week. The daily ten minutes and 8,000 steps happen every day, rest day included.${S.sessions<16?' Four to start: you build the habit before you build the volume.':''}</div>`;
  const f=document.getElementById('prog');f.style.width=(tot?dn/tot*100:0)+'%';f.className='fill'+(dn===tot?' full':'');
 }
 const esc=s=>s.replace(/'/g,"\\'");
@@ -547,15 +572,17 @@ function rDaily(){const k=dkey(),v=S.daily[k]||[];
  document.getElementById('dtot').textContent=(v.filter(Boolean).length||0)+'/6';}
 function tapD(i){const k=dkey();S.daily[k]=S.daily[k]||[];S.daily[k][i]=S.daily[k][i]?0:1;sv();rDaily();}
 
-function chart(){const w=S.weights.slice(-20);const el=document.getElementById('chart');
+function chart(){const w=S.weights.slice(-40),el=document.getElementById('chart');
  if(w.length<2){el.innerHTML='<text x="150" y="64" fill="#9ab0c3" font-size="12" text-anchor="middle">Log twice to see the trend</text>';return;}
- const v=w.map(x=>x.v),mn=Math.min(...v,GOAL)-1,mx=Math.max(...v)+1,r=mx-mn;
- const pts=v.map((x,i)=>[i/(v.length-1)*290+5,110-((x-mn)/r*95)]);
- const gy=110-((GOAL-mn)/r*95);
- el.innerHTML=`<line x1="5" y1="${gy}" x2="295" y2="${gy}" stroke="#2fae6e" stroke-width="1" stroke-dasharray="4 3" opacity=".6"/>
- <text x="295" y="${gy-4}" fill="#2fae6e" font-size="8" text-anchor="end">goal ${GOAL}</text>
- <polyline fill="none" stroke="#4FC3F7" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>
- ${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.8" fill="#4FC3F7"/>`).join('')}`;}
+ const t0=Math.min(new Date(w[0].d).getTime(),PACE_T),t1=Math.max(new Date(w[w.length-1].d).getTime(),Date.now());
+ const span=Math.max(t1-t0,864e5*21),X=t=>5+(t-t0)/span*290;
+ const v=w.map(x=>x.v),p0=paceAt(t0),p1=paceAt(t1);
+ const mn=Math.min(...v,p1)-1,mx=Math.max(...v,p0)+1,r=mx-mn,Y=x=>110-((x-mn)/r*95);
+ const pts=w.map(x=>[X(new Date(x.d).getTime()),Y(x.v)]);
+ el.innerHTML=`<polyline fill="none" stroke="var(--amber)" stroke-width="1.6" stroke-dasharray="5 4" opacity=".75" points="${X(t0)},${Y(p0)} ${X(t1)},${Y(p1)}"/>
+ <text x="7" y="${Math.max(10,Y(p0)-5)}" fill="var(--amber)" font-size="8">target pace</text>
+ <polyline fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(q=>q.join(',')).join(' ')}"/>
+ ${pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="2.8" fill="var(--pink)"/>`).join('')}`;}
 function rStats(){
  document.querySelectorAll('.fs button').forEach((b,i)=>b.classList.toggle('on',[0.92,1,1.14,1.3][i]===S.fs));
  const today=S.nk[dkey()];
@@ -569,7 +596,15 @@ function rStats(){
  document.getElementById('slogn').textContent=S.sessions+' done';
  document.getElementById('slog').innerHTML=S.log.length?S.log.slice(0,20).map(e=>`<div class="hrow"><span>${new Date(e.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} &middot; ${e.s}</span><b>${e.n}/${e.t}</b></div>`).join(''):'<div class="ex-note">No sessions yet. Tick your exercises, then press Finish session.</div>';const l=lw(),lost=BASE-l;
  document.getElementById('sw').innerHTML=l+'<s> kg</s>';
- document.getElementById('swd').innerHTML=`<b>${lost>=0?'−':'+'}${Math.abs(lost).toFixed(1)}kg</b> from 108.7 · <b>${(l-GOAL).toFixed(1)}kg</b> to goal`;
+ document.getElementById('swd').innerHTML=`<b>${lost>=0?'−':'+'}${Math.abs(lost).toFixed(1)}kg</b> from ${BASE} · <b>${(l-GOAL).toFixed(1)}kg</b> to goal`;
+ const tgt=paceAt(Date.now()),gap=l-tgt,tr=trend();
+ const col=gap<=0.3?'var(--done)':gap<=1.5?'var(--amber)':'var(--red)';
+ let ph=`On pace today: <b>${tgt.toFixed(1)}</b>kg · you are <b style="color:${col}">${gap>0?'+':''}${gap.toFixed(1)}kg</b> ${gap>0?'behind':'ahead'}`;
+ ph+=`<br>Goal at target pace: <b>${dstr(paceDate())}</b>`;
+ if(tr)ph+=tr.eta?`<br>At your actual rate (<b>${tr.slope.toFixed(2)}</b>kg/wk): <b>${dstr(tr.eta)}</b>`
+  :`<br><b style="color:var(--red)">At your actual rate (${tr.slope>0?'+':''}${tr.slope.toFixed(2)}kg/wk) you never get there.</b>`;
+ else ph+=`<br><em style="font-style:normal;opacity:.7">Log twice, 10+ days apart, for your real rate.</em>`;
+ document.getElementById('pace').innerHTML=ph;
  document.getElementById('swb').style.width=Math.max(0,Math.min(100,lost/(BASE-GOAL)*100))+'%';
  const ms=[[103.3,'5%','First real change'],[101.1,'7%','Steatosis usually resolving'],[97.8,'10%','The one that matters'],[85,'Goal','Your target']];
  const nx=ms.find(m=>l>m[0]);
