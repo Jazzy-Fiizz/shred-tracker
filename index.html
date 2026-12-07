@@ -156,12 +156,16 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
 
 <div id="v-cardio" class="hide"><div class="wrap">
   <div class="card">
-    <h3>Treadmill today <em id="tw"></em></h3>
-    <div class="kv"><span>Speed</span><b id="ts">5.0 km/h</b></div>
+    <h3>Set the treadmill to <em id="tw"></em></h3>
+    <div class="mode">
+      <button id="cm-g" onclick="setCardioMode('gym')">After gym<br><span id="cm-gs">&ndash;</span></button>
+      <button id="cm-w" onclick="setCardioMode('walk')">Walk day<br>45 min</button>
+    </div>
+    <div class="kv" style="margin-top:10px"><span>Speed</span><b id="ts">5.0 km/h</b></div>
     <div class="kv"><span>Incline</span><b id="ti">6%</b></div>
     <div class="kv"><span>Duration</span><b id="td">20 min</b></div>
-    <div class="kv"><span>Effort</span><b>Talk, don't sing</b></div>
-    <div class="ex-note" style="margin-top:9px">Add incline before speed. Don't hold the handrails — it cuts the work by about 20%.</div>
+    <div class="kv" style="border:0"><span>Effort</span><b id="te">Talk, don't sing</b></div>
+    <div class="ex-note" id="cnote" style="margin-top:9px"></div>
     <button class="btn sm" onclick="logCardio()">Done — log it</button>
     <div class="dots" id="cdots"></div>
     <div class="ex-note" style="margin-top:6px"><span id="cweek">0</span> of <span id="ctgt">6</span> this week</div>
@@ -191,16 +195,19 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
 
 <div id="v-food" class="hide"><div class="wrap">
   <div class="card">
-    <h3>Daily targets</h3>
+    <h3>Eat today <em id="fw"></em></h3>
     <div class="mode">
-      <button id="m-s" onclick="setMode('steady')">Steady<br>2,100</button>
-      <button id="m-f" onclick="setMode('fast')">Fast<br>1,900</button>
+      <button id="m-s" onclick="setMode('steady')">Steady<br><span id="m-sk">&ndash;</span></button>
+      <button id="m-f" onclick="setMode('fast')">Fast<br><span id="m-fk">&ndash;</span></button>
     </div>
-    <div class="kv"><span>Protein</span><b id="fp">175g</b></div>
-    <div class="kv"><span>Carbs</span><b id="fc">175g</b></div>
-    <div class="kv"><span>Fat</span><b id="ff">70g</b></div>
-    <div class="kv"><span>Loss / week</span><b id="fr">0.8kg</b></div>
-    <div class="kv"><span>85kg by</span><b id="fd">Aug 2027</b></div>
+    <div class="big" id="fk" style="margin-top:12px">&mdash;<s> kcal</s></div>
+    <div class="sub" id="fsub"></div>
+    <div class="kv" style="margin-top:10px"><span>Protein</span><b id="fp">&ndash;</b></div>
+    <div class="kv"><span>Carbs</span><b id="fc">&ndash;</b></div>
+    <div class="kv"><span>Fat</span><b id="ff">&ndash;</b></div>
+    <div class="kv"><span>Loss / week</span><b id="fr">&ndash;</b></div>
+    <div class="kv" style="border:0"><span>85kg by</span><b id="fd">&ndash;</b></div>
+    <div class="ex-note" id="fadapt" style="margin-top:9px"></div>
   </div>
   <div class="card">
     <h3>Protein today <em id="ptot">0 / 175g</em></h3>
@@ -499,7 +506,7 @@ let S=JSON.parse(localStorage.getItem('st3')||'{}');
 ['done','sets','weights','waists','symps','cardio','daily','prot','log'].forEach(k=>S[k]=S[k]||(['weights','waists','symps','cardio','log'].includes(k)?[]:{}));
 S.pos=S.pos??0;S.sessions=S.sessions??0;S.nk=S.nk||{};S.notes=S.notes??0;S.rest=S.rest||'std';S.fs=S.fs??1;
 document.documentElement.style.setProperty('--fs',S.fs);
-S.mode=S.mode||'steady';
+S.mode=S.mode||'steady';S.cm=S.cm||'gym';
 let day=S.day??S.pos,cur=null,tInt=null,tLeft=0;
 const sv=()=>localStorage.setItem('st3',JSON.stringify(S));
 const dkey=()=>new Date().toISOString().slice(0,10);
@@ -655,22 +662,71 @@ function addTime(n){tLeft+=n;}
 function stopT(){clearInterval(tInt);document.getElementById('tm').classList.remove('on');}
 
 function logCardio(){S.cardio.push(dkey());sv();rCardio();toast('Cardio logged');}
+function setCardioMode(m){S.cm=m;sv();rCardio();}
 function rCardio(){
  document.getElementById('ctgt').textContent=gymTarget()+2;const t=tm();
- document.getElementById('ts').textContent=t.s;document.getElementById('ti').textContent=t.i;
- document.getElementById('td').textContent=t.d;document.getElementById('tw').textContent='Week '+wk();
+ const walk=S.cm==='walk';
+ document.getElementById('cm-g').className=walk?'':'on';
+ document.getElementById('cm-w').className=walk?'on':'';
+ document.getElementById('cm-gs').textContent=t.d;
+ document.getElementById('ts').textContent=walk?'5.5 km/h':t.s;
+ document.getElementById('ti').textContent=walk?'2\u20133%':t.i;
+ document.getElementById('td').textContent=walk?'45 min':t.d;
+ document.getElementById('te').textContent=walk?'Easy, nose breathing':"Talk, don't sing";
+ document.getElementById('cnote').innerHTML=walk
+  ?'Outdoors beats the treadmill on a walk day \u2014 same 45 minutes, and no gym that day. Long and flat, not hard.'
+  :'Add incline before speed. Don\'t hold the handrails \u2014 it cuts the work by about 20%.';
+ document.getElementById('tw').textContent='Week '+wk();
  const mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
  const n=S.cardio.filter(d=>new Date(d)>=new Date(mon.toISOString().slice(0,10))).length;
  document.getElementById('cweek').textContent=n;
  document.getElementById('cdots').innerHTML=Array.from({length:6},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
 }
-function setMode(m){S.mode=m;sv();const f=m==='fast';
- document.getElementById('m-f').className=f?'on':'';document.getElementById('m-s').className=f?'':'on';
- document.getElementById('fc').textContent=f?'140g':'175g';document.getElementById('ff').textContent=f?'65g':'70g';
- document.getElementById('fr').textContent=f?'1.0kg':'0.8kg';document.getElementById('fd').textContent=f?'Jun 2027':'Aug 2027';}
+/* ---- macros recalculated from your latest logged weight ---- */
+const ACT=1.5,KPK=7700,RATES={steady:0.68,fast:0.90};
+function curW(){return S.weights.length?S.weights[S.weights.length-1].v:BASE;}
+function lbmNow(){return Math.max(60,LEAN-0.20*Math.max(0,BASE-curW()));}
+function macros(){
+ const L=lbmNow(),bmr=370+21.6*L,tdee=bmr*ACT,r=RATES[S.mode]||RATES.steady;
+ const kcal=Math.max(1600,Math.round((tdee-r*KPK/7)/10)*10);
+ const p=Math.round(2.4*L/5)*5,f=Math.max(55,Math.round(kcal*0.28/9/5)*5);
+ return {L,bmr:Math.round(bmr),tdee:Math.round(tdee),r,kcal,p,f,
+         c:Math.max(0,Math.round((kcal-p*4-f*9)/4/5)*5)};}
+function kcalFor(m){const o=S.mode;S.mode=m;const k=macros().kcal;S.mode=o;return k;}
+function lossRate(){
+ const cut=Date.now()-28*864e5,pts=S.weights.filter(w=>new Date(w.d).getTime()>=cut);
+ if(pts.length<3)return null;
+ const t0=new Date(pts[0].d).getTime();
+ if((new Date(pts[pts.length-1].d).getTime()-t0)/864e5<14)return null;
+ let n=pts.length,sx=0,sy=0,sxy=0,sxx=0;
+ pts.forEach(q=>{const x=(new Date(q.d).getTime()-t0)/864e5,y=q.v;sx+=x;sy+=y;sxy+=x*y;sxx+=x*x;});
+ const d=n*sxx-sx*sx;return d?((n*sxy-sx*sy)/d)*7:null;}
+function setMode(m){S.mode=m;sv();rFood();}
+function rFood(){
+ const m=macros(),f=S.mode==='fast',cw=curW();
+ document.getElementById('m-f').className=f?'on':'';
+ document.getElementById('m-s').className=f?'':'on';
+ document.getElementById('m-sk').textContent=kcalFor('steady').toLocaleString();
+ document.getElementById('m-fk').textContent=kcalFor('fast').toLocaleString();
+ document.getElementById('fk').innerHTML=m.kcal.toLocaleString()+'<s> kcal</s>';
+ document.getElementById('fw').textContent=cw.toFixed(1)+'kg';
+ document.getElementById('fsub').innerHTML='Maintenance about <b>'+m.tdee.toLocaleString()+'</b> at '+cw.toFixed(1)+'kg \u00b7 recalculates every time you log a weight';
+ document.getElementById('fp').textContent=m.p+'g';
+ document.getElementById('fc').textContent=m.c+'g';
+ document.getElementById('ff').textContent=m.f+'g';
+ document.getElementById('fr').textContent=m.r.toFixed(2)+'kg';
+ const wks=(cw-GOAL)/m.r;
+ document.getElementById('fd').textContent=cw<=GOAL?'Reached':
+  new Date(Date.now()+wks*6048e5).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+ const a=lossRate(),el=document.getElementById('fadapt');
+ if(a==null){el.innerHTML='Needs about two weeks of weigh-ins before it can check these against what you are actually losing.';return;}
+ const act=-a,gap=m.r-act,adj=Math.round(gap*KPK/7/10)*10;
+ if(Math.abs(gap)<0.15)el.innerHTML='Actually losing <b>'+act.toFixed(2)+'kg/week</b> \u2014 on target. Leave it alone.';
+ else if(gap>0)el.innerHTML='Actually losing <b>'+act.toFixed(2)+'kg/week</b>, short of '+m.r.toFixed(2)+'. About <b>'+adj+' kcal/day</b> adrift \u2014 take it off the carbs, or add a walk day. Check the weighing before the eating.';
+ else el.innerHTML='Actually losing <b>'+act.toFixed(2)+'kg/week</b>, faster than '+m.r.toFixed(2)+'. Add about <b>'+(-adj)+' kcal/day</b> back \u2014 too fast costs you muscle, which is the one thing you cannot spare.';}
 function rProt(){const k=dkey(),v=S.prot[k]||[0,0,0,0,0],lab=['B','L','Sn','D','Ev'],g=[40,50,25,45,15];
  document.getElementById('pcount').innerHTML=lab.map((l,i)=>`<button class="${v[i]?'on':''}" onclick="tapP(${i})"><b>${g[i]}</b>${l}</button>`).join('');
- document.getElementById('ptot').textContent=v.reduce((a,x,i)=>a+(x?g[i]:0),0)+' / 175g';}
+ document.getElementById('ptot').textContent=v.reduce((a,x,i)=>a+(x?g[i]:0),0)+' / '+macros().p+'g';}
 function tapP(i){const k=dkey();S.prot[k]=S.prot[k]||[0,0,0,0,0];S.prot[k][i]=S.prot[k][i]?0:1;sv();rProt();}
 function rDaily(){const k=dkey(),v=S.daily[k]||[];
  document.getElementById('daily').innerHTML=DAILY.map((d,i)=>`<div class="chk ${v[i]?'on':''}" onclick="tapD(${i})"><div class="b"></div><span>${d}</span></div>`).join('');
@@ -726,7 +782,7 @@ function rStats(){
  document.getElementById('syh').innerHTML=S.symps.slice(-8).reverse().map(e=>`<div class="hrow"><span>${e.f}</span><b style="max-width:62%;text-align:right">${e.t}</b></div>`).join('')||'<div class="hrow"><span>Nothing logged</span></div>';
  chart();rDaily();}
 function logW(){const v=parseFloat(document.getElementById('iw').value);if(isNaN(v))return toast('Enter a weight');
- S.weights.push({v,d:dkey(),f:fmt()});sv();document.getElementById('iw').value='';rStats();rTrain();toast('Logged');}
+ S.weights.push({v,d:dkey(),f:fmt()});sv();document.getElementById('iw').value='';rStats();rTrain();rFood();rProt();toast('Logged');}
 function logWa(){const v=parseFloat(document.getElementById('iwa').value);if(isNaN(v))return toast('Enter a waist');
  S.waists.push({v,d:dkey(),f:fmt()});sv();document.getElementById('iwa').value='';rStats();toast('Logged');}
 function logSy(){const t=document.getElementById('isy').value.trim();if(!t)return toast('Describe it');
