@@ -61,6 +61,7 @@ h1{font-size:1.5625rem;font-weight:800;letter-spacing:-.02em;margin-top:2px}
 .sets{padding:0 13px 12px;display:flex;gap:6px;flex-wrap:wrap}
 .set{background:var(--c2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:600 0.8438rem inherit;color:var(--dim)}
 .set b{color:var(--ink)}
+.addset.go{border-style:solid;border-color:var(--pink);color:var(--pink);background:rgba(79,195,247,.1)}
 .addset{background:transparent;border:1px dashed var(--line);border-radius:8px;padding:5px 11px;font:700 0.8438rem inherit;color:var(--pink);cursor:pointer;font-family:inherit}
 table{width:100%;border-collapse:collapse;font-size:0.9062rem}
 th{text-align:left;font-size:0.7188rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:5px 6px 5px 0;font-weight:700;border-bottom:1px solid var(--line)}
@@ -236,7 +237,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
 <div id="v-stats" class="hide"><div class="wrap">
   <div class="card">
     <h3>Weight</h3>
-    <div class="big" id="sw">110.7<s> kg</s></div>
+    <div class="big" id="sw">113<s> kg</s></div>
     <div class="sub" id="swd"></div>
     <svg class="chart" id="chart" viewBox="0 0 300 120" preserveAspectRatio="none"></svg>
     <div class="bar"><div class="fill" id="swb"></div></div>
@@ -254,6 +255,13 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
     <div class="kv"><span>BMR</span><b>1,950 kcal</b></div>
     <div class="kv"><span>Metabolic age</span><b>37</b></div>
     <div class="ex-note" style="margin-top:9px">Keep all 72.4kg of lean mass and lose fat only: 90kg is 20% body fat, 85kg is 15%. That is what the goal is built on &mdash; and why protein and lifting matter more than the treadmill.</div>
+  </div>
+  <div class="card"><h3>Coaching notes <em id="ntd"></em></h3>
+    <div class="mode">
+      <button id="nt-0" onclick="setNotes(0)">Off</button>
+      <button id="nt-1" onclick="setNotes(1)">On</button>
+    </div>
+    <div class="ex-note" style="margin-top:9px">Off keeps the sets and reps and the right-only sets, and hides the form cues. Turn it on if you want the reasoning back.</div>
   </div>
   <div class="card"><h3>Right vs left <em id="rln"></em></h3>
     <div id="rlist"></div>
@@ -369,8 +377,8 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
 </nav>
 
 <script>
-const START='2026-10-27',GOAL=85,BASE=110.7,REST=90,LEAN=72.4,FATKG=38.3;
-const PACE_D='2026-11-11',PACE_W=110.7,RATE=0.68;
+const START='2026-10-27',GOAL=85,BASE=113,REST=90,LEAN=72.4,FATKG=38.3;
+const PACE_D='2026-12-07',PACE_W=113,RATE=0.68;
 const DAILY=['Chin tuck 10 × 5s','Deep neck flexor hold 3 × 15s','Thoracic extension over towel 60s','Doorway pec stretch 2 × 30s','Scapular squeeze × 15','Levator stretch LEFT 2 × 20s','Wall angel × 10','Median nerve slider R 2 × 8'];
 const PLAN=[
 {short:'Push A',sub:'Chest · Delts',title:'Push A',groups:[
@@ -455,11 +463,25 @@ const NECKWORK=[
   {n:'Median nerve slider — right',s:'2 × 8',note:'Glide only.'}],
  [{n:'Suitcase carry',s:'3 × 25m /side',note:'Straps. Resist the lean. Builds the side chain that holds your head up.',log:1},
   {n:'Open book rotation',s:'2 × 8 /side',note:'Thoracic, not neck. A stiff upper back makes the low cervical segments do the work.'}]];
+const START_KG={
+ 'Chest press machine':50,'Low incline DB press':22.5,'Cable fly, mid height':15,'Lateral raise':7.5,
+ 'Landmine press, half-kneeling':20,'Triceps pushdown':25,'Single-arm chest press machine':20,
+ 'Single-arm cable fly, mid height':7.5,'Chest-supported row':45,'Lat pulldown — to the FRONT':55,
+ 'Seated cable row, neutral grip':55,'Face pull at eye level':20,'Seated DB curl':12.5,
+ 'Leg press':120,'Safety bar or goblet squat':24,'RDL, dumbbells':25,'Leg extension':45,'Seated calf raise':60,
+ 'DB floor press':22.5,'Incline cable fly':12.5,'Cable lateral raise':7.5,'DB skull crusher':10,
+ 'Single-arm DB press':15,'Single-arm low cable fly':7.5,
+ 'Trap bar deadlift':90,'Close-grip lat pulldown':50,'Single-arm DB row, chest supported':25,
+ 'Rear delt fly':12.5,'Hammer curl':12.5,
+ 'Hack squat or belt squat':60,'Bulgarian split squat':12.5,'Seated or lying leg curl':35,
+ 'Hip thrust':60,'Cable pull-through':30,"Farmer's carry":32,'Suitcase carry':24};
 PLAN.forEach((p,i)=>p.groups.splice(p.groups.length-1,0,{tag:'Neck & scaps',items:NECKWORK[i]}));
+PLAN.forEach(p=>p.groups.forEach(g=>g.items.forEach(x=>{if(START_KG[x.n]!=null)x.st=START_KG[x.n];})));
+function itemOf(d,n){let r=null;PLAN[d].groups.forEach(g=>g.items.forEach(x=>{if(x.n===n)r=x;}));return r;}
 
 let S=JSON.parse(localStorage.getItem('st3')||'{}');
 ['done','sets','weights','waists','symps','cardio','daily','prot','log'].forEach(k=>S[k]=S[k]||(['weights','waists','symps','cardio','log'].includes(k)?[]:{}));
-S.pos=S.pos??0;S.sessions=S.sessions??0;S.nk=S.nk||{};S.fs=S.fs??1;
+S.pos=S.pos??0;S.sessions=S.sessions??0;S.nk=S.nk||{};S.notes=S.notes??0;S.fs=S.fs??1;
 document.documentElement.style.setProperty('--fs',S.fs);
 S.mode=S.mode||'steady';
 let day=S.day??S.pos,cur=null,tInt=null,tLeft=0;
@@ -510,9 +532,16 @@ function rTrain(){
    h+=`<div class="ex ${d?'done':''}"><div class="ex-top" onclick="tog('${id}')">
     <div class="tick"></div><div class="ex-b">
     <div class="ex-n">${x.n}${isPR?'<span class="pr">PR</span>':''}</div>
-    <div class="ex-s">${x.s}</div>${lt?`<div class="last">Last time: ${lt.kg}kg × ${lt.reps}</div>`:''}${x.note?`<div class="ex-note">${x.note}</div>`:''}</div></div>`;
-   if(x.log){h+=`<div class="sets">`+tod.map(e=>`<span class="set">${e.s?e.s+' ':''}<b>${e.kg}</b>kg × <b>${e.reps}</b></span>`).join('')
-    +`<button class="addset" onclick="openLog(${day},'${esc(x.n)}','${x.s}',${x.uni?1:0})">+ set</button></div>`;}
+    <div class="ex-s">${x.s}</div>${lt?`<div class="last">Last time: ${lt.kg}kg × ${lt.reps}</div>`:''}${x.note&&S.notes?`<div class="ex-note">${x.note}</div>`:''}</div></div>`;
+   if(x.log){
+    const lastOf=sd=>{const a=S.sets[k+(sd?'|'+sd:'')]||[];return a.length?a[a.length-1]:null;};
+    let btns='';
+    if(x.uni){['R','L'].forEach(sd=>{const l=lastOf(sd);
+      btns+=`<button class="addset go" onclick="quickLog(${day},'${esc(x.n)}','${sd}')">${l?sd+' '+l.kg+'×'+l.reps:'+ '+sd}</button>`;});}
+    else{const l=lastOf('');
+      btns+=`<button class="addset go" onclick="quickLog(${day},'${esc(x.n)}','')">${l?'+ '+l.kg+'kg × '+l.reps:'+ set'}</button>`;}
+    btns+=`<button class="addset" onclick="openLog(${day},'${esc(x.n)}')">edit</button>`;
+    h+=`<div class="sets">`+tod.map(e=>`<span class="set">${e.s?e.s+' ':''}<b>${e.kg}</b>kg × <b>${e.reps}</b></span>`).join('')+btns+`</div>`;}
    h+='</div>';});});
  document.getElementById('list').innerHTML=h;
  const tw=thisWeek(),gOK=tw.g>=tw.target,wOK=tw.w>=2;
@@ -558,11 +587,19 @@ function renderRL(){
   const c=!x.r||!x.l?'var(--dim)':gap>=-2?'var(--done)':gap>=-12?'var(--amber)':'var(--red)';
   return `<div class="hrow"><span>${x.n}</span><b>${x.r||'—'} / ${x.l||'—'}kg <span style="color:${c}">${x.r&&x.l?(gap>0?'+':'')+gap+'%':''}</span></b></div>`;}).join('')
   :'<div class="ex-note">Log a unilateral lift on both sides to see the gap.</div>';}
+function setNotes(v){S.notes=v;sv();rTrain();rStats();}
 function setFs(v){S.fs=v;sv();document.documentElement.style.setProperty('--fs',v);rStats();}
 function resetDay(){PLAN[day].groups.forEach((g,gi)=>g.items.forEach((_,xi)=>delete S.done[eid(day,gi,xi)]));sv();rTrain();toast('Day reset');}
 
-function openLog(d,name,sch,uni){
- cur={d,name,sch,uni:!!uni,side:'R'};renderLog();}
+function quickLog(d,name,side){
+ const it=itemOf(d,name),k=PLAN[d].short+'|'+name+(side?'|'+side:'');
+ const a=S.sets[k]||[],l=a.length?a[a.length-1]:null;
+ if(!l){openLog(d,name);if(side)setSide(side);return;}
+ a.push({kg:l.kg,reps:l.reps,d:dkey(),f:fmt(),s:side});S.sets[k]=a;sv();rTrain();startT();
+ toast((side?side+' ':'')+l.kg+'kg × '+l.reps);}
+function openLog(d,name){
+ const it=itemOf(d,name);
+ cur={d,name,sch:it.s,uni:!!it.uni,st:it.st,side:'R'};renderLog();}
 function setSide(x){cur.side=x;renderLog();}
 function renderLog(){
  const {d,name,sch}=cur;
@@ -574,8 +611,8 @@ function renderLog(){
  document.getElementById('lt').textContent=name+(cur.uni?' — '+(cur.side==='R'?'right':'left'):'');
  document.getElementById('ls').textContent=sch;
  const t=topReps(sch),p=document.getElementById('lp');
- p.textContent=last?(last.reps>=t?`Hit ${t} reps last time at ${last.kg}kg — add 2.5kg today.`:`Last time ${last.kg}kg × ${last.reps}. Stay there until you hit ${t} reps.`):`First time: pick a weight you could do 2–3 more reps with.`;
- document.getElementById('ik').value=last?last.kg:'';
+ p.textContent=last?(last.reps>=t?`Hit ${t} reps last time at ${last.kg}kg — add 2.5kg today.`:`Last time ${last.kg}kg × ${last.reps}. Stay there until you hit ${t} reps.`):(cur.st?`Suggested start: ${cur.st}kg. If you finish the set with 3 more in you, go up next set.`:`Pick a weight you could do 2–3 more reps with.`);
+ document.getElementById('ik').value=last?last.kg:(cur.st??'');
  document.getElementById('ir').value='';
  document.getElementById('lh').innerHTML=prev.slice(-6).reverse().map(e=>`<div class="hrow"><span>${e.f}</span><b>${e.kg}kg × ${e.reps}</b></div>`).join('')||'<div class="hrow"><span>No history yet</span></div>';
  document.getElementById('ov').classList.add('open');
@@ -639,6 +676,7 @@ function rStats(){
  document.getElementById('sxlist').innerHTML=days<10
   ?`<div class="ex-note">Needs about two weeks of daily scores before this says anything. ${days}/14 so far.</div>`
   :rows.map(r=>`<div class="hrow"><span>${r.sh} <em style="font-style:normal;opacity:.6">(${r.n})</em></span><b style="color:${r.avg>=2?'var(--red)':r.avg>=1?'var(--amber)':'var(--done)'}">${r.avg.toFixed(1)}</b></div>`).join('');
+ document.getElementById('nt-0').className=S.notes?'':'on';document.getElementById('nt-1').className=S.notes?'on':'';
  renderRL();
  document.getElementById('slogn').textContent=S.sessions+' done';
  document.getElementById('slog').innerHTML=S.log.length?S.log.slice(0,20).map(e=>`<div class="hrow"><span>${new Date(e.d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} &middot; ${e.s}</span><b>${e.n}/${e.t}</b></div>`).join(''):'<div class="ex-note">No sessions yet. Tick your exercises, then press Finish session.</div>';const l=lw(),lost=BASE-l;
