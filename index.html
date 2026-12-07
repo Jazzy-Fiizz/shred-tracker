@@ -126,10 +126,6 @@ ul.t li b{color:var(--ink)}
 .dots i{flex:1;height:7px;border-radius:4px;background:var(--c2);border:1px solid var(--line)}
 .dots i.on{background:var(--done);border-color:var(--done)}
 svg.chart{width:100%;height:120px;display:block;margin-top:8px}
-.pcount{display:flex;gap:6px;margin-top:10px}
-.pcount button{flex:1;aspect-ratio:1;background:var(--c2);border:1px solid var(--line);border-radius:10px;color:var(--dim);font:700 0.7812rem inherit;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.pcount button.on{background:rgba(47,174,110,.16);border-color:var(--done);color:var(--done)}
-.pcount button b{font-size:1.0312rem}
 </style>
 </head>
 <body>
@@ -209,23 +205,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
     <div class="kv" style="border:0"><span>85kg by</span><b id="fd">&ndash;</b></div>
     <div class="ex-note" id="fadapt" style="margin-top:9px"></div>
   </div>
-  <div class="card">
-    <h3>Protein today <em id="ptot">0 / 175g</em></h3>
-    <div class="pcount" id="pcount"></div>
-    <div class="ex-note" style="margin-top:9px">Tap each hit as you eat it. 175g is 2.4g per kg of lean mass &mdash; plenty to hold your muscle in a deficit, without pushing protein higher than your kidney numbers warrant.</div>
-  </div>
-  <div class="card"><h3>What the blocks look like</h3>
-    <table>
-      <tr><th>Meal</th><th>Example</th><th>P</th></tr>
-      <tr><td>Breakfast</td><td>3 eggs + 200g Greek yoghurt</td><td><b>40g</b></td></tr>
-      <tr><td>Lunch</td><td>180g chicken + rice + veg</td><td><b>50g</b></td></tr>
-      <tr><td>Snack</td><td>Whey shake + almonds</td><td><b>25g</b></td></tr>
-      <tr><td>Dinner</td><td>200g salmon or lean mince + potato</td><td><b>45g</b></td></tr>
-      <tr><td>Evening</td><td>150g cottage cheese or skyr</td><td><b>15g</b></td></tr>
-    </table>
-    <div class="ex-note" style="margin-top:9px">Built around what you actually tolerate &mdash; dairy and rice included. If swallowing gets worse again, dairy and wheat are the usual suspects and that is a dietician conversation, not a guess. Until then, eat the food.</div>
-  </div>
-  <div class="card"><h3>For the liver</h3>
+<details class="sec"><summary>The rules</summary><div class="secb"><div class="card"><h3>For the liver</h3>
     <ul class="t">
       <li><b>No added sugar or fructose.</b> No soft drinks, no juice. Fructose is processed in the liver — the most direct driver of liver fat.</li>
       <li><b>Cut refined carbs.</b> Bread, pastry, crisps, biscuits.</li>
@@ -234,7 +214,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
       <li><b>Creatine 5g daily</b>, with food. Tell your GP: it raises serum creatinine, and ramipril means your kidneys get monitored.</li>
     </ul>
   </div>
-  <div class="card"><h3>Your gut</h3>
+<div class="card"><h3>Your gut</h3>
     <ul class="t">
       <li>Eat slowly, chew properly, smaller meals.</li>
       <li>Nothing within 3 hours of bed.</li>
@@ -244,11 +224,33 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
       <li><b>Quitting nicotine improved your swallowing.</b> You noticed it yourself. That is a reason to stay off it that has nothing to do with your lungs.</li>
       <li><b>Tell gastro the budesonide course ended and symptoms are reduced but still there.</b> Whether it settles, holds or creeps back after stopping is exactly what decides the next step. Don't wait for the next flare to mention it.</li>
     </ul>
-  </div>
-</div></div>
+  </div></div></details>
+  </div></div>
 
 <div id="v-stats" class="hide"><div class="wrap">
-  <div class="card"><h3>Today <em id="nkd"></em></h3>
+  <div class="card">
+    <h3>Weight</h3>
+    <div class="big" id="sw">113<s> kg</s></div>
+    <div class="sub" id="swd"></div>
+    <svg class="chart" id="chart" viewBox="0 0 300 120" preserveAspectRatio="none"></svg>
+    <div class="bar"><div class="fill" id="swb"></div></div>
+    <div class="sub" style="margin-top:6px">Next: <b id="snx"></b></div>
+    <div class="sub" id="pace" style="margin-top:4px"></div>
+    <div class="row2"><input class="in" id="iw" type="number" step="0.1" inputmode="decimal" placeholder="Weight (kg)">
+    <button class="btn" style="flex:0 0 90px;margin-top:8px" onclick="logW()">Log</button></div>
+  </div>
+<div class="card">
+    <h3>Waist</h3>
+    <div class="big" id="swa">—<s> cm</s></div>
+    <div class="sub" id="swad"></div>
+    <div class="row2"><input class="in" id="iwa" type="number" step="0.5" inputmode="decimal" placeholder="At navel (cm)">
+    <button class="btn" style="flex:0 0 90px;margin-top:8px" onclick="logWa()">Log</button></div>
+    <div class="ex-note" style="margin-top:8px">Fortnightly. Often moves when the scale stalls.</div>
+  </div>
+<div class="card"><h3>Milestones</h3>
+    <table id="mtab"></table>
+  </div>
+<details class="sec"><summary>Neck, symptoms &amp; training</summary><div class="secb"><div class="card"><h3>Today <em id="nkd"></em></h3>
     <div class="sev" id="nkrow">
       <button onclick="setNk(0)"><b>0</b>Clear</button>
       <button onclick="setNk(1)"><b>1</b>Niggle</button>
@@ -260,15 +262,11 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
     <div class="ex-note" style="margin-top:9px">Nothing should send symptoms down your arm. Left side only on the neck stretch. Tap it on good days too, or the pattern means nothing.</div>
   </div>
 <div class="card">
-    <h3>Weight</h3>
-    <div class="big" id="sw">113<s> kg</s></div>
-    <div class="sub" id="swd"></div>
-    <svg class="chart" id="chart" viewBox="0 0 300 120" preserveAspectRatio="none"></svg>
-    <div class="bar"><div class="fill" id="swb"></div></div>
-    <div class="sub" style="margin-top:6px">Next: <b id="snx"></b></div>
-    <div class="sub" id="pace" style="margin-top:4px"></div>
-    <div class="row2"><input class="in" id="iw" type="number" step="0.1" inputmode="decimal" placeholder="Weight (kg)">
-    <button class="btn" style="flex:0 0 90px;margin-top:8px" onclick="logW()">Log</button></div>
+    <h3>Symptoms</h3>
+    <input class="in" id="isy" placeholder="Fingers, how long, what set it off">
+    <button class="btn sm" onclick="logSy()">Log</button>
+    <div class="hist" id="syh"></div>
+    <div class="ex-note" style="margin-top:8px">For your physio, and the dated record your complaint needs.</div>
   </div>
 <div class="card"><h3>Session log <em id="slogn"></em></h3>
     <div id="slog"></div>
@@ -276,22 +274,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
 <div class="card"><h3>Right vs left <em id="rln"></em></h3>
     <div id="rlist"></div>
     <div class="ex-note" style="margin-top:9px">Heaviest set each side. The right pec shrank from disuse, not nerve damage, so it comes back &mdash; on <b>extra sets, not heavier weight</b>. Months, not weeks.</div>
-  </div>
-<div class="card">
-    <h3>Waist</h3>
-    <div class="big" id="swa">—<s> cm</s></div>
-    <div class="sub" id="swad"></div>
-    <div class="row2"><input class="in" id="iwa" type="number" step="0.5" inputmode="decimal" placeholder="At navel (cm)">
-    <button class="btn" style="flex:0 0 90px;margin-top:8px" onclick="logWa()">Log</button></div>
-    <div class="ex-note" style="margin-top:8px">Fortnightly. Often moves when the scale stalls.</div>
-  </div>
-<div class="card">
-    <h3>Symptoms</h3>
-    <input class="in" id="isy" placeholder="Fingers, how long, what set it off">
-    <button class="btn sm" onclick="logSy()">Log</button>
-    <div class="hist" id="syh"></div>
-    <div class="ex-note" style="margin-top:8px">For your physio, and the dated record your complaint needs.</div>
-  </div>
+  </div></div></details>
 <details class="sec"><summary>Health &amp; red flags</summary><div class="secb"><div class="card"><h3>After which sessions <em id="sxn"></em></h3>
     <div id="sxlist"></div>
     <div class="ex-note" style="margin-top:9px">Average neck score on the session day and the day after.</div>
@@ -333,9 +316,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
       <li><b>Or left side</b>, pillow as thick as shoulder-to-ear. Hug a second pillow.</li>
     </ul>
   </div>
-<div class="card"><h3>Milestones</h3>
-    <table id="mtab"></table>
-  </div></div></details>
+</div></details>
 <details class="sec"><summary>Settings &amp; backup</summary><div class="secb"><div class="card"><h3>Rest between sets <em id="rsd"></em></h3>
     <div class="mode">
       <button id="rs-short" onclick="setRest('short')">Short<br>90 / 45</button>
@@ -503,7 +484,7 @@ PLAN.forEach(p=>p.groups.forEach(g=>g.items.forEach(x=>{if(x.log&&!LOG_KEEP.has(
 function itemOf(d,n){let r=null;PLAN[d].groups.forEach(g=>g.items.forEach(x=>{if(x.n===n)r=x;}));return r;}
 
 let S=JSON.parse(localStorage.getItem('st3')||'{}');
-['done','sets','weights','waists','symps','cardio','daily','prot','log'].forEach(k=>S[k]=S[k]||(['weights','waists','symps','cardio','log'].includes(k)?[]:{}));
+['done','sets','weights','waists','symps','cardio','daily','log'].forEach(k=>S[k]=S[k]||(['weights','waists','symps','cardio','log'].includes(k)?[]:{}));
 S.pos=S.pos??0;S.sessions=S.sessions??0;S.nk=S.nk||{};S.notes=S.notes??0;S.rest=S.rest||'std';S.fs=S.fs??1;
 document.documentElement.style.setProperty('--fs',S.fs);
 S.mode=S.mode||'steady';S.cm=S.cm||'gym';
@@ -724,10 +705,6 @@ function rFood(){
  if(Math.abs(gap)<0.15)el.innerHTML='Actually losing <b>'+act.toFixed(2)+'kg/week</b> \u2014 on target. Leave it alone.';
  else if(gap>0)el.innerHTML='Actually losing <b>'+act.toFixed(2)+'kg/week</b>, short of '+m.r.toFixed(2)+'. About <b>'+adj+' kcal/day</b> adrift \u2014 take it off the carbs, or add a walk day. Check the weighing before the eating.';
  else el.innerHTML='Actually losing <b>'+act.toFixed(2)+'kg/week</b>, faster than '+m.r.toFixed(2)+'. Add about <b>'+(-adj)+' kcal/day</b> back \u2014 too fast costs you muscle, which is the one thing you cannot spare.';}
-function rProt(){const k=dkey(),v=S.prot[k]||[0,0,0,0,0],lab=['B','L','Sn','D','Ev'],g=[40,50,25,45,15];
- document.getElementById('pcount').innerHTML=lab.map((l,i)=>`<button class="${v[i]?'on':''}" onclick="tapP(${i})"><b>${g[i]}</b>${l}</button>`).join('');
- document.getElementById('ptot').textContent=v.reduce((a,x,i)=>a+(x?g[i]:0),0)+' / '+macros().p+'g';}
-function tapP(i){const k=dkey();S.prot[k]=S.prot[k]||[0,0,0,0,0];S.prot[k][i]=S.prot[k][i]?0:1;sv();rProt();}
 function rDaily(){const k=dkey(),v=S.daily[k]||[];
  document.getElementById('daily').innerHTML=DAILY.map((d,i)=>`<div class="chk ${v[i]?'on':''}" onclick="tapD(${i})"><div class="b"></div><span>${d}</span></div>`).join('');
  document.getElementById('dtot').textContent=(v.filter(Boolean).length||0)+'/'+DAILY.length;}
@@ -782,7 +759,7 @@ function rStats(){
  document.getElementById('syh').innerHTML=S.symps.slice(-8).reverse().map(e=>`<div class="hrow"><span>${e.f}</span><b style="max-width:62%;text-align:right">${e.t}</b></div>`).join('')||'<div class="hrow"><span>Nothing logged</span></div>';
  chart();rDaily();}
 function logW(){const v=parseFloat(document.getElementById('iw').value);if(isNaN(v))return toast('Enter a weight');
- S.weights.push({v,d:dkey(),f:fmt()});sv();document.getElementById('iw').value='';rStats();rTrain();rFood();rProt();toast('Logged');}
+ S.weights.push({v,d:dkey(),f:fmt()});sv();document.getElementById('iw').value='';rStats();rTrain();rFood();toast('Logged');}
 function logWa(){const v=parseFloat(document.getElementById('iwa').value);if(isNaN(v))return toast('Enter a waist');
  S.waists.push({v,d:dkey(),f:fmt()});sv();document.getElementById('iwa').value='';rStats();toast('Logged');}
 function logSy(){const t=document.getElementById('isy').value.trim();if(!t)return toast('Describe it');
@@ -800,9 +777,9 @@ function go(v){['train','cardio','food','stats'].forEach(x=>{
  if(v==='train')rTrain();
  else{document.getElementById('h1').textContent={cardio:'Cardio',food:'Food',stats:'Stats'}[v];
   document.getElementById('hs').innerHTML=`Week <b>${wk()}</b>/12 · <b>${lw()}</b>kg`;}
- if(v==='cardio')rCardio();if(v==='food')rProt();if(v==='stats')rStats();
+ if(v==='cardio')rCardio();if(v==='food')rFood();if(v==='stats')rStats();
  scrollTo(0,0);}
-setMode(S.mode);rTrain();rCardio();rProt();rStats();
+setMode(S.mode);rTrain();rCardio();rStats();
 </script>
 </body>
 </html>
