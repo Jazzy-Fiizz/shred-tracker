@@ -21,6 +21,12 @@ h1{font-size:1.5625rem;font-weight:800;letter-spacing:-.02em;margin-top:2px}
 .sub{font-size:0.875rem;color:var(--dim);margin-top:3px}
 .sub b{color:var(--ink)}
 .wrap{padding:0 16px}
+details.sec{margin-top:12px}
+details.sec>summary{list-style:none;cursor:pointer;padding:13px 14px;background:var(--c2);border:1px solid var(--line);border-radius:14px;color:var(--dim);font-size:0.7812rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:'+';color:var(--pink);font-size:1.1rem;line-height:1}
+details.sec[open]>summary::after{content:'\2212'}
+details.sec .secb{padding:0 0 2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
 .card h3{font-size:0.7812rem;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .card h3 em{font-style:normal;color:var(--dim);letter-spacing:0;text-transform:none;font-size:0.8438rem;font-weight:600}
@@ -235,7 +241,18 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
 </div></div>
 
 <div id="v-stats" class="hide"><div class="wrap">
-  <div class="card">
+  <div class="card"><h3>Today <em id="nkd"></em></h3>
+    <div class="sev" id="nkrow">
+      <button onclick="setNk(0)"><b>0</b>Clear</button>
+      <button onclick="setNk(1)"><b>1</b>Niggle</button>
+      <button class="s2" onclick="setNk(2)"><b>2</b>Numb</button>
+      <button class="s3" onclick="setNk(3)"><b>3</b>Bad</button>
+    </div>
+    <div class="sub" style="margin:10px 0 6px">Daily ten minutes <b id="dtot"></b></div>
+    <div class="checks" id="daily"></div>
+    <div class="ex-note" style="margin-top:9px">Nothing should send symptoms down your arm. Left side only on the neck stretch. Tap it on good days too, or the pattern means nothing.</div>
+  </div>
+<div class="card">
     <h3>Weight</h3>
     <div class="big" id="sw">113<s> kg</s></div>
     <div class="sub" id="swd"></div>
@@ -246,7 +263,33 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
     <div class="row2"><input class="in" id="iw" type="number" step="0.1" inputmode="decimal" placeholder="Weight (kg)">
     <button class="btn" style="flex:0 0 90px;margin-top:8px" onclick="logW()">Log</button></div>
   </div>
-  <div class="card">
+<div class="card"><h3>Session log <em id="slogn"></em></h3>
+    <div id="slog"></div>
+  </div>
+<div class="card"><h3>Right vs left <em id="rln"></em></h3>
+    <div id="rlist"></div>
+    <div class="ex-note" style="margin-top:9px">Heaviest set each side. The right pec shrank from disuse, not nerve damage, so it comes back &mdash; on <b>extra sets, not heavier weight</b>. Months, not weeks.</div>
+  </div>
+<div class="card">
+    <h3>Waist</h3>
+    <div class="big" id="swa">—<s> cm</s></div>
+    <div class="sub" id="swad"></div>
+    <div class="row2"><input class="in" id="iwa" type="number" step="0.5" inputmode="decimal" placeholder="At navel (cm)">
+    <button class="btn" style="flex:0 0 90px;margin-top:8px" onclick="logWa()">Log</button></div>
+    <div class="ex-note" style="margin-top:8px">Fortnightly. Often moves when the scale stalls.</div>
+  </div>
+<div class="card">
+    <h3>Symptoms</h3>
+    <input class="in" id="isy" placeholder="Fingers, how long, what set it off">
+    <button class="btn sm" onclick="logSy()">Log</button>
+    <div class="hist" id="syh"></div>
+    <div class="ex-note" style="margin-top:8px">For your physio, and the dated record your complaint needs.</div>
+  </div>
+<details class="sec"><summary>Health &amp; red flags</summary><div class="secb"><div class="card"><h3>After which sessions <em id="sxn"></em></h3>
+    <div id="sxlist"></div>
+    <div class="ex-note" style="margin-top:9px">Average neck score on the session day and the day after.</div>
+  </div>
+<div class="card">
     <h3>Body composition <em>11 Nov 2026</em></h3>
     <div class="kv"><span>Body fat</span><b style="color:var(--red)">34.6% &middot; 38.3kg</b></div>
     <div class="kv"><span>Lean mass</span><b>72.4kg</b></div>
@@ -254,82 +297,19 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
     <div class="kv"><span>Skeletal muscle</span><b>42.0% &middot; low</b></div>
     <div class="kv"><span>BMR</span><b>1,950 kcal</b></div>
     <div class="kv"><span>Metabolic age</span><b>37</b></div>
-    <div class="ex-note" style="margin-top:9px">Keep all 72.4kg of lean mass and lose fat only: 90kg is 20% body fat, 85kg is 15%. That is what the goal is built on &mdash; and why protein and lifting matter more than the treadmill.</div>
+    <div class="ex-note" style="margin-top:9px">Hold all 72.4kg of lean mass and lose fat only: 90kg is 20%, 85kg is 15%.</div>
   </div>
-  <div class="card"><h3>Rest between sets <em id="rsd"></em></h3>
-    <div class="mode">
-      <button id="rs-short" onclick="setRest('short')">Short<br>90 / 45</button>
-      <button id="rs-std" onclick="setRest('std')">Standard<br>2m / 60</button>
-      <button id="rs-long" onclick="setRest('long')">Long<br>3m / 90</button>
-    </div>
-    <div class="ex-note" style="margin-top:9px">Big lift / everything else. The timer only fires on the tracked lifts now, and those are the ones that want the longer rest &mdash; cutting it short costs you reps on the next set. Hit Skip on the bar whenever you are ready.</div>
-  </div>
-  <div class="card"><h3>Coaching notes <em id="ntd"></em></h3>
-    <div class="mode">
-      <button id="nt-0" onclick="setNotes(0)">Off</button>
-      <button id="nt-1" onclick="setNotes(1)">On</button>
-    </div>
-    <div class="ex-note" style="margin-top:9px">Off keeps the sets and reps and the right-only sets, and hides the form cues. Turn it on if you want the reasoning back.</div>
-  </div>
-  <div class="card"><h3>Right vs left <em id="rln"></em></h3>
-    <div id="rlist"></div>
-    <div class="ex-note" style="margin-top:9px">Best set each side, heaviest logged. The right pec lost size through disuse, not denervation &mdash; your nerve study showed it conducting, so it comes back. <b>Do not load the right heavier than it can control.</b> You cannot force a weak side with weight &mdash; push it and the shoulder rolls in and the trunk twists, which trains everything except the pec. The right catches up on <b>extra sets</b> while the left is held at the right's reps. Expect the gap to close over months, not weeks.</div>
-  </div>
-  <div class="card"><h3>Bloods to chase <em>Jun&ndash;Jul 2026</em></h3>
+<div class="card"><h3>Bloods to chase <em>Jun&ndash;Jul 2026</em></h3>
     <div class="kv"><span>Triglycerides</span><b style="color:var(--red)">8.9 &middot; range 0&ndash;1.7</b></div>
     <div class="kv"><span>Cholesterol / HDL</span><b style="color:var(--red)">9.1</b></div>
     <div class="kv"><span>Creatinine</span><b style="color:var(--amber)">118 &middot; range 64&ndash;104</b></div>
     <div class="kv"><span>eGFR</span><b style="color:var(--amber)">71 &middot; range 90&ndash;120</b></div>
     <div class="kv"><span>Eosinophils</span><b style="color:var(--amber)">0.7 &middot; range 0&ndash;0.4</b></div>
     <div class="kv" style="border:0"><span>BP, 12 Nov, on ramipril</span><b style="color:var(--amber)">149/89</b></div>
-    <div class="warn" style="margin-top:10px"><b>Triglycerides at 8.9 are five times the top of the range.</b> Your GP noted a plan to discuss a statin in July and nothing in your records confirms it happened. Chase it, and ask for <b>HbA1c, thyroid and liver enzymes</b> &mdash; none were found in your file, and a number this high usually prompts checking for a cause.</div>
-    <div class="ex-note" style="margin-top:9px">Creatine raises creatinine, and you carry a lot of muscle &mdash; both inflate it without kidney disease, and your urine ACR was normal at 0.5. Worth confirming rather than assuming. Everything in this plan &mdash; the weight loss, no alcohol, no added sugar, oily fish &mdash; happens to be what drives triglycerides down fastest.</div>
+    <div class="warn" style="margin-top:10px"><b>Triglycerides at 8.9 are five times the top of the range.</b> A July statin plan is in your notes with nothing confirming it happened. Chase it, and ask for <b>HbA1c, thyroid and liver enzymes</b>.</div>
+    <div class="ex-note" style="margin-top:9px">Creatine and your muscle mass both raise creatinine without kidney disease, and your ACR was normal. Worth confirming.</div>
   </div>
-  <div class="card"><h3>Session log <em id="slogn"></em></h3>
-    <div id="slog"></div>
-  </div>
-  <div class="card"><h3>Text size</h3>
-    <div class="fs">
-      <button onclick="setFs(0.92)">A</button><button onclick="setFs(1)">A</button><button onclick="setFs(1.14)">A</button><button onclick="setFs(1.3)">A</button>
-    </div>
-  </div>
-  <div class="card"><h3>Neck today <em id="nkd"></em></h3>
-    <div class="sev" id="nkrow">
-      <button onclick="setNk(0)"><b>0</b>Clear</button>
-      <button onclick="setNk(1)"><b>1</b>Niggle</button>
-      <button class="s2" onclick="setNk(2)"><b>2</b>Numb</button>
-      <button class="s3" onclick="setNk(3)"><b>3</b>Bad</button>
-    </div>
-    <div class="ex-note" style="margin-top:9px">One tap, same time each day — with the daily ten minutes. Log it on good days too, or the pattern below means nothing.</div>
-  </div>
-  <div class="card"><h3>After which sessions <em id="sxn"></em></h3>
-    <div id="sxlist"></div>
-    <div class="ex-note" style="margin-top:9px">Average neck score on the day of each session and the day after, since symptoms arrive late rather than mid-set.</div>
-  </div>
-  <div class="card"><h3>Milestones</h3>
-    <table id="mtab"></table>
-  </div>
-  <div class="card">
-    <h3>Waist</h3>
-    <div class="big" id="swa">—<s> cm</s></div>
-    <div class="sub" id="swad"></div>
-    <div class="row2"><input class="in" id="iwa" type="number" step="0.5" inputmode="decimal" placeholder="At navel (cm)">
-    <button class="btn" style="flex:0 0 90px;margin-top:8px" onclick="logWa()">Log</button></div>
-    <div class="ex-note" style="margin-top:8px">Fortnightly. Better than the scale for liver and visceral fat — it often moves when weight stalls.</div>
-  </div>
-  <div class="card">
-    <h3>Daily 10 minutes <em id="dtot"></em></h3>
-    <div class="checks" id="daily"></div>
-    <div class="ex-note" style="margin-top:9px">Maintenance, not treatment — nothing here opens a narrowed foramen. Nothing should send symptoms down your arm. Left side only on the neck stretch.</div>
-  </div>
-  <div class="card">
-    <h3>Symptoms</h3>
-    <input class="in" id="isy" placeholder="Fingers, how long, what set it off">
-    <button class="btn sm" onclick="logSy()">Log</button>
-    <div class="hist" id="syh"></div>
-    <div class="ex-note" style="margin-top:8px">Two jobs: tells your physio what to train around, and it's the contemporaneous record your complaint and any claim need.</div>
-  </div>
-  <div class="card"><h3>Stop and get seen if</h3>
+<div class="card"><h3>Stop and get seen if</h3>
     <ul class="t">
       <li>Right arm weakness clearly worsening</li>
       <li>Symptoms in your <b>left</b> hand too</li>
@@ -337,22 +317,45 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
       <li>Unsteady walking</li>
       <li>Any bladder or bowel change</li>
     </ul>
-    <div class="warn">Those point at the cord, not one root. Your September MRI showed normal cord signal — that's why this plan is reasonable. If it changes, training isn't the priority.</div>
+    <div class="warn">Those point at the cord, not one root. Your September MRI showed normal cord signal. If that changes, training is not the priority.</div>
   </div>
-  <div class="card"><h3>Sleep</h3>
+<div class="card"><h3>Sleep</h3>
     <ul class="t">
       <li><b>Never on your front</b> — holds your neck rotated for hours. Your worst position.</li>
       <li><b>Back is available again.</b> Supine AHI was 58.1; on CPAP you're at 2.7. Pillow fills the hollow under the neck without pushing your head forward.</li>
       <li><b>Or left side</b>, pillow as thick as shoulder-to-ear. Hug a second pillow.</li>
     </ul>
   </div>
-  <div class="card"><h3>Your data</h3>
-    <div class="ex-note">Everything lives in this browser only. Export monthly — clearing site data wipes months of logs.</div>
+<div class="card"><h3>Milestones</h3>
+    <table id="mtab"></table>
+  </div></div></details>
+<details class="sec"><summary>Settings &amp; backup</summary><div class="secb"><div class="card"><h3>Rest between sets <em id="rsd"></em></h3>
+    <div class="mode">
+      <button id="rs-short" onclick="setRest('short')">Short<br>90 / 45</button>
+      <button id="rs-std" onclick="setRest('std')">Standard<br>2m / 60</button>
+      <button id="rs-long" onclick="setRest('long')">Long<br>3m / 90</button>
+    </div>
+    <div class="ex-note" style="margin-top:9px">Big lift / everything else. Skip on the bar whenever you are ready.</div>
+  </div>
+<div class="card"><h3>Coaching notes <em id="ntd"></em></h3>
+    <div class="mode">
+      <button id="nt-0" onclick="setNotes(0)">Off</button>
+      <button id="nt-1" onclick="setNotes(1)">On</button>
+    </div>
+    <div class="ex-note" style="margin-top:9px">Off hides the form cues. Sets, reps and right-only sets stay.</div>
+  </div>
+<div class="card"><h3>Text size</h3>
+    <div class="fs">
+      <button onclick="setFs(0.92)">A</button><button onclick="setFs(1)">A</button><button onclick="setFs(1.14)">A</button><button onclick="setFs(1.3)">A</button>
+    </div>
+  </div>
+<div class="card"><h3>Your data</h3>
+    <div class="ex-note">This browser only. Export monthly — clearing site data wipes it.</div>
     <button class="btn ghost sm" onclick="exportData()">Export backup</button>
     <button class="btn ghost sm" onclick="document.getElementById('imp').click()">Import backup</button>
     <input type="file" id="imp" accept=".json" class="hide" onchange="importData(this)">
+  </div></div></details>
   </div>
-</div></div>
 
 <div class="ov" id="ov" onclick="if(event.target===this)closeLog()"><div class="sheet">
   <h2 id="lt">Exercise</h2>
