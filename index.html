@@ -256,6 +256,14 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
     <div class="kv"><span>Metabolic age</span><b>37</b></div>
     <div class="ex-note" style="margin-top:9px">Keep all 72.4kg of lean mass and lose fat only: 90kg is 20% body fat, 85kg is 15%. That is what the goal is built on &mdash; and why protein and lifting matter more than the treadmill.</div>
   </div>
+  <div class="card"><h3>Rest between sets <em id="rsd"></em></h3>
+    <div class="mode">
+      <button id="rs-short" onclick="setRest('short')">Short<br>90 / 45</button>
+      <button id="rs-std" onclick="setRest('std')">Standard<br>2m / 60</button>
+      <button id="rs-long" onclick="setRest('long')">Long<br>3m / 90</button>
+    </div>
+    <div class="ex-note" style="margin-top:9px">Big lift / everything else. The timer only fires on the tracked lifts now, and those are the ones that want the longer rest &mdash; cutting it short costs you reps on the next set. Hit Skip on the bar whenever you are ready.</div>
+  </div>
   <div class="card"><h3>Coaching notes <em id="ntd"></em></h3>
     <div class="mode">
       <button id="nt-0" onclick="setNotes(0)">Off</button>
@@ -377,7 +385,7 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
 </nav>
 
 <script>
-const START='2026-10-27',GOAL=85,BASE=113,REST=90,LEAN=72.4,FATKG=38.3;
+const START='2026-10-27',GOAL=85,BASE=113,LEAN=72.4,FATKG=38.3;
 const PACE_D='2026-12-07',PACE_W=113,RATE=0.68;
 const DAILY=['Chin tuck 10 × 5s','Deep neck flexor hold 3 × 15s','Thoracic extension over towel 60s','Doorway pec stretch 2 × 30s','Scapular squeeze × 15','Levator stretch LEFT 2 × 20s','Wall angel × 10','Median nerve slider R 2 × 8'];
 const PLAN=[
@@ -477,11 +485,16 @@ const START_KG={
  'Hip thrust':60,'Cable pull-through':30,"Farmer's carry":32,'Suitcase carry':24};
 PLAN.forEach((p,i)=>p.groups.splice(p.groups.length-1,0,{tag:'Neck & scaps',items:NECKWORK[i]}));
 PLAN.forEach(p=>p.groups.forEach(g=>g.items.forEach(x=>{if(START_KG[x.n]!=null)x.st=START_KG[x.n];})));
+const LOG_KEEP=new Set(['Chest press machine','Low incline DB press','Single-arm chest press machine',
+ 'Lat pulldown — to the FRONT','Chest-supported row','Leg press','Safety bar or goblet squat','RDL, dumbbells',
+ 'DB floor press','Single-arm DB press','Trap bar deadlift','Close-grip lat pulldown',
+ 'Hack squat or belt squat','Hip thrust',"Farmer's carry"]);
+PLAN.forEach(p=>p.groups.forEach(g=>g.items.forEach(x=>{if(x.log&&!LOG_KEEP.has(x.n))delete x.log;})));
 function itemOf(d,n){let r=null;PLAN[d].groups.forEach(g=>g.items.forEach(x=>{if(x.n===n)r=x;}));return r;}
 
 let S=JSON.parse(localStorage.getItem('st3')||'{}');
 ['done','sets','weights','waists','symps','cardio','daily','prot','log'].forEach(k=>S[k]=S[k]||(['weights','waists','symps','cardio','log'].includes(k)?[]:{}));
-S.pos=S.pos??0;S.sessions=S.sessions??0;S.nk=S.nk||{};S.notes=S.notes??0;S.fs=S.fs??1;
+S.pos=S.pos??0;S.sessions=S.sessions??0;S.nk=S.nk||{};S.notes=S.notes??0;S.rest=S.rest||'std';S.fs=S.fs??1;
 document.documentElement.style.setProperty('--fs',S.fs);
 S.mode=S.mode||'steady';
 let day=S.day??S.pos,cur=null,tInt=null,tLeft=0;
@@ -532,7 +545,9 @@ function rTrain(){
    h+=`<div class="ex ${d?'done':''}"><div class="ex-top" onclick="tog('${id}')">
     <div class="tick"></div><div class="ex-b">
     <div class="ex-n">${x.n}${isPR?'<span class="pr">PR</span>':''}</div>
-    <div class="ex-s">${x.s}</div>${lt?`<div class="last">Last time: ${lt.kg}kg × ${lt.reps}</div>`:''}${x.note&&S.notes?`<div class="ex-note">${x.note}</div>`:''}</div></div>`;
+    <div class="ex-s">${x.s}${(()=>{if(x.st==null)return '';
+      const h=(S.sets[k]||[]).length||(x.uni&&((S.sets[k+'|R']||[]).length||(S.sets[k+'|L']||[]).length));
+      return h?'':` · <span style="color:var(--amber)">start ${x.st}kg</span>`;})()}</div>${lt?`<div class="last">Last time: ${lt.kg}kg × ${lt.reps}</div>`:''}${x.note&&S.notes?`<div class="ex-note">${x.note}</div>`:''}</div></div>`;
    if(x.log){
     const lastOf=sd=>{const a=S.sets[k+(sd?'|'+sd:'')]||[];return a.length?a[a.length-1]:null;};
     let btns='';
@@ -587,6 +602,7 @@ function renderRL(){
   const c=!x.r||!x.l?'var(--dim)':gap>=-2?'var(--done)':gap>=-12?'var(--amber)':'var(--red)';
   return `<div class="hrow"><span>${x.n}</span><b>${x.r||'—'} / ${x.l||'—'}kg <span style="color:${c}">${x.r&&x.l?(gap>0?'+':'')+gap+'%':''}</span></b></div>`;}).join('')
   :'<div class="ex-note">Log a unilateral lift on both sides to see the gap.</div>';}
+function setRest(v){S.rest=v;sv();rStats();}
 function setNotes(v){S.notes=v;sv();rTrain();rStats();}
 function setFs(v){S.fs=v;sv();document.documentElement.style.setProperty('--fs',v);rStats();}
 function resetDay(){PLAN[day].groups.forEach((g,gi)=>g.items.forEach((_,xi)=>delete S.done[eid(day,gi,xi)]));sv();rTrain();toast('Day reset');}
@@ -595,7 +611,7 @@ function quickLog(d,name,side){
  const it=itemOf(d,name),k=PLAN[d].short+'|'+name+(side?'|'+side:'');
  const a=S.sets[k]||[],l=a.length?a[a.length-1]:null;
  if(!l){openLog(d,name);if(side)setSide(side);return;}
- a.push({kg:l.kg,reps:l.reps,d:dkey(),f:fmt(),s:side});S.sets[k]=a;sv();rTrain();startT();
+ a.push({kg:l.kg,reps:l.reps,d:dkey(),f:fmt(),s:side});S.sets[k]=a;sv();rTrain();startT(restFor(it));
  toast((side?side+' ':'')+l.kg+'kg × '+l.reps);}
 function openLog(d,name){
  const it=itemOf(d,name);
@@ -622,13 +638,16 @@ function closeLog(){document.getElementById('ov').classList.remove('open');}
 function saveSet(){
  const kg=parseFloat(document.getElementById('ik').value),r=parseInt(document.getElementById('ir').value);
  if(isNaN(kg)||isNaN(r))return toast('Weight and reps');
- (S.sets[cur.k]=S.sets[cur.k]||[]).push({kg,reps:r,d:dkey(),f:fmt(),s:cur.uni?cur.side:''});sv();closeLog();rTrain();startT();
+ (S.sets[cur.k]=S.sets[cur.k]||[]).push({kg,reps:r,d:dkey(),f:fmt(),s:cur.uni?cur.side:''});sv();closeLog();rTrain();startT(restFor(itemOf(cur.d,cur.name)));
 }
-function startT(){tLeft=REST;document.getElementById('tm').classList.add('on');clearInterval(tInt);
- tInt=setInterval(()=>{tLeft--;const m=Math.floor(tLeft/60),s=tLeft%60;
-  document.getElementById('tt').textContent=m+':'+String(s).padStart(2,'0');
+const RESTS={short:[90,45],std:[120,60],long:[180,90]};
+const fmtT=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function restFor(it){const r=RESTS[S.rest]||RESTS.std;return it&&it.log?r[0]:r[1];}
+function startT(sec){tLeft=sec||restFor(null);document.getElementById('tm').classList.add('on');clearInterval(tInt);
+ tInt=setInterval(()=>{tLeft--;
+  document.getElementById('tt').textContent=fmtT(Math.max(0,tLeft));
   if(tLeft<=0){stopT();toast('Rest done');if(navigator.vibrate)navigator.vibrate([200,80,200]);}},1000);
- document.getElementById('tt').textContent='1:30';}
+ document.getElementById('tt').textContent=fmtT(tLeft);}
 function addTime(n){tLeft+=n;}
 function stopT(){clearInterval(tInt);document.getElementById('tm').classList.remove('on');}
 
@@ -676,6 +695,8 @@ function rStats(){
  document.getElementById('sxlist').innerHTML=days<10
   ?`<div class="ex-note">Needs about two weeks of daily scores before this says anything. ${days}/14 so far.</div>`
   :rows.map(r=>`<div class="hrow"><span>${r.sh} <em style="font-style:normal;opacity:.6">(${r.n})</em></span><b style="color:${r.avg>=2?'var(--red)':r.avg>=1?'var(--amber)':'var(--done)'}">${r.avg.toFixed(1)}</b></div>`).join('');
+['short','std','long'].forEach(k=>{const b=document.getElementById('rs-'+k);if(b)b.className=S.rest===k?'on':'';});
+ document.getElementById('rsd').textContent=RESTS[S.rest][0]/60+'m / '+RESTS[S.rest][1]+'s';
  document.getElementById('nt-0').className=S.notes?'':'on';document.getElementById('nt-1').className=S.notes?'on':'';
  renderRL();
  document.getElementById('slogn').textContent=S.sessions+' done';
