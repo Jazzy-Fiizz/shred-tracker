@@ -138,14 +138,16 @@ svg.chart{width:100%;height:120px;display:block;margin-top:8px}
   <div class="kick" id="k">Shred Tracker</div>
   <h1 id="h1">—</h1>
   <div class="sub" id="hs"></div>
+  <div class="sub" style="opacity:.45;font-size:.72rem;margin-top:2px">build 8 &middot; 8 Dec</div>
 </header>
 
 <div id="v-train">
   <div class="days" id="days"></div>
   <div class="wrap">
     <div class="card" id="wkcard" style="margin-top:10px"></div>
-    <div class="bar" style="margin-bottom:4px"><div class="fill" id="prog"></div></div>
     <div id="list"></div>
+    <div class="kv" style="border:0;margin-top:16px;padding-bottom:6px"><span>Ticked this session</span><b id="progn">0 of 0</b></div>
+    <div class="bar" style="margin-bottom:12px"><div class="fill" id="prog"></div></div>
     <button class="btn" onclick="finishSession()">Finish session &rarr;</button>
     <div class="ex-note" style="margin-top:8px;text-align:center">The programme only moves on when you press this. Miss a day and nothing is lost.</div>
     <button class="btn ghost sm" onclick="resetDay()">Reset this day</button>
@@ -561,6 +563,7 @@ function rTrain(){
   <div class="kv" style="border:0"><span>Full rest</span><b>1</b></div>
   <div class="ex-note" style="margin-top:8px">${tw.target} gym &middot; 2 walk &middot; 1 rest, any order. A walk day is 40&ndash;45 min outdoors, no gym.</div>`;
  const f=document.getElementById('prog');f.style.width=(tot?dn/tot*100:0)+'%';f.className='fill'+(dn===tot?' full':'');
+ document.getElementById('progn').textContent=dn+' of '+tot;
 }
 const esc=s=>s.replace(/'/g,"\\'");
 function setDay(i){day=i;S.day=i;sv();rTrain();scrollTo(0,0);}
