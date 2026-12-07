@@ -549,7 +549,7 @@ function rTrain(){
   <div class="kv"><span>Gym sessions</span><b style="color:${gOK?'var(--done)':'var(--ink)'}">${tw.g} / ${tw.target}</b></div>
   <div class="kv"><span>Walk days</span><b style="color:${wOK?'var(--done)':'var(--ink)'}">${tw.w} / 2</b></div>
   <div class="kv" style="border:0"><span>Full rest</span><b>1</b></div>
-  <div class="ex-note" style="margin-top:8px">${tw.target} gym days, 2 walk days, 1 full rest &mdash; in any order that fits your week. A walk day is 40&ndash;45 min outdoors with no gym &mdash; log it on the Cardio tab, same button. The incline walk after a gym session is not one. The daily ten minutes and 12,000 steps happen every day, rest day included.${S.sessions<16?' Four to start: you build the habit before you build the volume.':''}</div>`;
+  <div class="ex-note" style="margin-top:8px">${tw.target} gym &middot; 2 walk &middot; 1 rest, any order. A walk day is 40&ndash;45 min outdoors, no gym.</div>`;
  const f=document.getElementById('prog');f.style.width=(tot?dn/tot*100:0)+'%';f.className='fill'+(dn===tot?' full':'');
 }
 const esc=s=>s.replace(/'/g,"\\'");
